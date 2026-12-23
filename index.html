@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>和興 工程表</title>
+<meta name="description" content="和興 工程表">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f6f3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="和興 工程表">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f3;--p:#fff;--l:#dde5df;--ink:#31403a;--mu:#5f6e66;--g:#4a7d69;--g2:#3b6b59;--w:#b04a38;--soft:#e4efe8;--off:#edf1ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--soft);border-bottom:1px solid #cfdfd5;padding:24px 0 20px}
+.hrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900}
+.sub{color:var(--mu);margin:8px 0 0;font-size:14px}
+.kpi{border-radius:10px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--l);margin:20px 0 0;border:1px solid var(--l)}
+.kpi div{background:var(--p);padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.15;color:var(--g2)}
+.kpi small{color:var(--mu);font-size:13px}
+h2{font-size:24px;margin:36px 0 12px;font-weight:900}
+h2 small{font-size:14px;color:var(--mu);font-weight:400;margin-left:8px}
+button,select,input,textarea,a.btn,label.tg{font:inherit;font-size:16px;min-height:44px;background:var(--p);color:var(--ink);border:1px solid #c3cfc7;padding:0 14px;border-radius:8px}
+button,a.btn,select,label.tg{cursor:pointer}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+button.main{background:var(--g);color:#fff;font-weight:700;border-color:var(--g)}
+button:disabled{opacity:.5;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.cam{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border-radius:8px;border:1px solid var(--g);cursor:pointer;font-weight:700;color:var(--g2)}.cam.go{background:var(--g);color:#fff}.cam:focus-within{outline:2px solid var(--g2);outline-offset:2px}.cam input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;font-size:0}.cam.no{opacity:.5;pointer-events:none}
+#cP:empty{display:none}#cP a{color:var(--g2)}#cP{margin:10px 0 0;font-weight:700}
+#msg{margin:16px 0 0;padding:12px 14px;border:1px solid var(--g);background:var(--p)}
+#msg.bad{border-color:var(--w)}#msg:empty{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--p);border:1px solid var(--l);border-top:4px solid var(--c);padding:12px 14px;line-height:1.5}
+.card:hover{border-color:var(--g)}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mu)}
+.no{font-size:22px;font-weight:900;display:block}
+.d{color:var(--g2);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700;border-color:var(--g)}
+label.tg{display:flex;align-items:center;gap:8px}label.tg input{min-height:0;width:18px;height:18px;accent-color:var(--g)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mu);margin:0 0 10px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:middle}
+.scroll{border-radius:10px;overflow-x:auto;border:1px solid var(--l);background:var(--p)}
+.gantt{display:grid;grid-template-columns:var(--lw) auto;position:relative;width:max-content;min-width:100%;--lw:220px}
+.lab,.row{height:44px;border-bottom:1px solid var(--l);border-radius:0}
+.lab{position:sticky;left:0;background:var(--p);z-index:2;padding:3px 10px;border:0;border-right:1px solid var(--l);border-bottom:1px solid var(--l);overflow:hidden;white-space:nowrap;font-size:13px;line-height:1.35;text-align:left;min-height:0}
+.lab b{font-size:14px}.lab span,.mu{color:var(--mu)}
+.row{position:relative;background-image:linear-gradient(90deg,var(--l) 1px,transparent 1px);background-size:var(--cw) 100%}
+.hd{height:46px}.hdl{display:flex;align-items:flex-end;font-weight:700;color:var(--mu)}
+.days{display:flex;height:46px;border-bottom:1px solid var(--l)}
+.days div{flex:none;text-align:center;font-size:12px;line-height:1.2;padding-top:6px;color:var(--mu);border-left:1px solid var(--l)}
+.days .we{background:var(--off)}.days .td{background:var(--g);color:#fff;font-weight:900}
+.bar{position:absolute;top:10px;height:24px;background:var(--c);border-radius:3px;font-size:12px;line-height:24px;color:var(--ink);padding:0 6px;white-space:nowrap;overflow:hidden;font-weight:700}
+.bar.on{background:repeating-linear-gradient(135deg,var(--c) 0 8px,color-mix(in srgb,var(--c) 62%,#fff) 8px 16px)}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--g);z-index:1;pointer-events:none}
+.warn{color:var(--w);font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--p);font-size:14px}
+th,td{border-bottom:1px solid var(--l);padding:8px 10px;text-align:left;vertical-align:top}
+th{white-space:nowrap;color:var(--mu);font-size:13px}
+td button{min-height:36px;padding:0 10px;font-size:14px;font-weight:700}
+.st{display:flex;gap:3px}
+.st i{flex:none;width:40px;height:22px;font-style:normal;font-size:12px;text-align:center;line-height:22px;background:var(--off);color:var(--mu);border-radius:4px}
+.st i.ok{background:#bcdac8;color:var(--ink);font-weight:700}
+.st i.now{outline:2px solid var(--g2);outline-offset:-2px;color:var(--g2);font-weight:700}
+.amt{white-space:nowrap}
+dialog{background:var(--p);color:var(--ink);border:1px solid var(--l);border-radius:12px;padding:20px;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(49,64,58,.45)}
+dialog h3{margin:0 0 4px;font-size:24px;line-height:1.2}
+dialog h4{margin:20px 0 8px;font-size:17px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.f label{font-size:13px;color:var(--mu);display:block}
+.f input,.f select{width:100%;display:block;margin-top:4px;background:#fafcfa;padding:0 10px}
+.files{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;border:1px solid var(--l);font-size:14px}
+.files li{padding:7px 10px;border-bottom:1px solid var(--l);overflow-wrap:anywhere}
+.files a,.pp{color:var(--g2)}.pp{font-size:13px;overflow-wrap:anywhere;margin:8px 0}
+footer.wrap{color:var(--mu);font-size:13px;padding-block:28px 40px}#q{flex:0 1 300px}
+#bar{display:none}.pick{display:grid;gap:8px;margin:14px 0}.pick button{text-align:left;padding:10px 14px;min-height:56px;line-height:1.35}
+@media(max-width:600px){.gantt{--lw:128px}#bar{display:flex;gap:10px;position:fixed;inset:auto 0 0;z-index:5;background:var(--p);border-top:1px solid var(--l);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar button{flex:1;min-height:52px;font-weight:700}#bNew{display:none}body{padding-bottom:84px}header{padding:16px 0}}
+@media(max-width:860px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--l)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-5.8em;color:var(--mu)}.stack td:empty{display:none}}
+#inst{display:none}#inst.show{display:inline-flex;align-items:center}
+.gate{max-width:460px;margin:12vh auto 0;padding:0 20px}.gate h2{margin-top:0}.gate label{display:block;margin:16px 0}.gate input{width:100%}
+.lk{background:none;border:0;padding:8px 0;min-height:44px;text-align:left;color:var(--g2);text-decoration:underline;overflow-wrap:anywhere;font:inherit}
+body.lock header,body.lock main,body.lock footer,body.lock #bar{display:none}body:not(.lock) .gate{display:none}
+#dI ol{padding-left:1.4em;line-height:1.9}
+</style></head><body class="lock">
+<section class="gate" id="gate"><h2>和興 工程表</h2><p>開いています…</p></section>
+<header><div class="wrap">
+<div class="hrow"><div><h1>和興 工程表</h1><p class="sub" id="sub">シートを読み込んでいます…</p></div>
+<div class="acts"><button class="main" id="bNew" disabled>新規登録</button><button id="bRe">最新にする</button><button id="inst">アプリにする</button></div></div>
+<div id="msg" role="status"></div>
+<div class="kpi" id="kpi"></div>
+</div></header>
+<main class="wrap">
+<h2>いま対応中の車<small>協定がまだ済んでいない車</small></h2>
+<div class="cards" id="cards"></div>
+<h2>日程<small>依頼日から協定日まで</small></h2>
+<div class="ctl">
+<div class="seg" id="per"><button data-v="31" aria-pressed="false">1か月</button><button data-v="92" aria-pressed="true">3か月</button><button data-v="0" aria-pressed="false">全期間</button></div>
+<label class="tg"><input type="checkbox" id="fo"> 対応中のみ</label></div>
+<div class="legend" id="leg"></div>
+<div class="scroll" id="gs"><div class="gantt" id="g"></div></div>
+<h2>進捗一覧<small>2026年9月以降の受付分</small></h2>
+<div class="ctl"><input id="q" type="search" placeholder="番号・車種・保険会社・担当者" aria-label="検索"><select id="fs" aria-label="進捗で絞る"></select></div>
+<table class="stack" id="tb"><thead><tr><th>管理番号</th><th>車・ナンバー</th><th>保険会社・担当者</th><th>進捗</th><th>協定金額</th><th>請求金額</th><th>メモ</th></tr></thead><tbody></tbody></table>
+</main>
+<footer class="wrap">斜線のバーは協定前の車で、今日まで伸びています。日付の順番がおかしい案件には「日付要確認」と出ます。入金確認の「済」はシートで付けてください。行が自動で隠れます。</footer>
+
+<nav id="bar" aria-label="携帯用の操作"><button class="main" id="bNew2" disabled>新規登録</button><button id="bPh" disabled>写真を撮る</button></nav>
+<dialog id="dP" aria-labelledby="tP"><h3 id="tP">どの車の写真ですか</h3><div class="pick" id="pk"></div><button type="button" data-x>やめる</button></dialog>
+<dialog id="dI" aria-labelledby="tI"><h3 id="tI">アプリとして入れる</h3><div id="iB"></div><button type="button" data-x>閉じる</button></dialog>
+<dialog id="dN" aria-labelledby="tN"><form id="fN"><h3 id="tN">新規登録</h3><p class="mu" id="nNo"></p>
+<div class="f"><label>依頼日<input type="date" id="nD" required></label><label>車種<input id="nC" required autocomplete="off"></label><label>ナンバー<input id="nP" required autocomplete="off" placeholder="1519 または 水戸301た1519"></label><label>保険会社<input id="nI" list="ins" autocomplete="off"></label><label>担当者<input id="nT" autocomplete="off"></label></div>
+<datalist id="ins"></datalist>
+<p class="pp" id="nF"></p>
+<div class="acts"><button class="main" id="nOk">登録する</button><button type="button" data-x>やめる</button></div><p class="warn" id="nE" role="alert"></p></form></dialog>
+<dialog id="dC" aria-labelledby="tC"><div id="cB"></div></dialog>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbxer9aG-EgL4hxz-8Ld4V8HWth6uDuQr-ux9Eyfd54V8_9uLVtwWj-HyQd4xKOs-olfBA/exec',MIN=26;
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INS='SJ 東海 三井 あいおい ソニー アクサ チューリッヒ こくみん共済 JA共済 SBI 楽天 AIG 共栄火災 日新火災 三井ダイレクト SOMPOダイレクト 東海ダイレクト Chubb セコム 大同火災 ドコモ損保 au損保 明治安田損保 アリアンツ キャピタル損保 教職員共済 全自共 トラック共済 その他 コグニ未登録'.split(' ');
+$('ins').innerHTML=INS.map(x=>`<option value="${esc(x)}">`).join('');
+const STG=['','見積待ち','協定待ち','請求待ち','入金待ち','入金済','キャンセル'],COL=['','#f3b896','#eed283','#a3cbe6','#cbbce8','#a9d8b4','#cdd2ce'];
+const STS=['新規依頼','依頼受領対応中','提出完了','キャンセル'];
+const FROM=new Date(2026,8,1);
+const FLD=[['ステータス','ステータス',0,'s'],['担当者','担当者',0,'t'],['入庫日','入庫日',0,'d'],['完成日','完成日',0,'d'],['納車日','納車日',0,'d'],['見積送付日','見積送付日',0,'d'],['協定日','協定日',0,'d'],['協定金額','協定金額',0,'y'],['請求日','請求日',0,'d'],['請求金額','請求金額（税込）',0,'y']];
+$('leg').innerHTML=STG.map((s,i)=>i&&i<6?`<span><i style="background:${COL[i]}"></i>${s}</span>`:'').join('');
+$('fs').innerHTML='<option value="">入金済以外</option><option value="all">すべて</option>'+STG.map((s,i)=>i?`<option value="${i}">${s}</option>`:'').join('');
+const day=864e5,now=new Date(),T=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const pd=s=>{const m=String(s||'').trim().match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d?`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`:'';
+const diff=(a,b)=>Math.round((b-a)/day),md=d=>(d.getMonth()+1)+'/'+d.getDate(),num=s=>{const t=String(s||'').replace(/[^\d.-]/g,'');return t?+t:null},yen=n=>n==null?'':'¥'+n.toLocaleString('ja-JP');
+const half=s=>String(s??'').replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const wno=s=>{const m=half(s).trim().match(/^W(\d+)$/i);return m?+m[1]:0};
+// フォルダ名はシート側の自動作成と同じ決まり
+const fname=(no,car,pl)=>{const cl=s=>String(s).replace(/[\s\u3000]/g,'').replace(/[\\\/:*?"<>|]/g,''),p=cl(half(pl)).replace(/[-‐－・.]/g,''),m=p.match(/^(.*?)(\d{1,4})$/);return m&&cl(car)?`【W${no}】${cl(car)}${m[1]}【${('000'+m[2]).slice(-4)}】`:''};
+let D=[],C={},F={},per=92,busy=false,raw=[],ready=false,okF=false,stop=false;
+const st0=(()=>{try{return localStorage}catch{return null}})();let dev=st0?.getItem('wakouDev')||'';if(!/^dev-[0-9a-f]{32}$/.test(dev)){dev='dev-'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');try{st0?.setItem('wakouDev',dev)}catch{}}
+
+const say=(t,bad)=>{$('msg').textContent=t||'';$('msg').className=bad?'bad':''};
+const why=e=>e.net?'通信できませんでした。電波のよい所でもう一度押してください。':String(e.message||e);
+const call=async(fn,...args)=>{let o;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[dev,...args]})});o=await r.json()}catch{const e=Error('net');e.net=true;throw e}
+ if(!o.ok){if(/^(未申請|未承認)$/.test(o.error))gate(o.error);throw Error(o.error)}return o.data};
+// 使う人の申請と承認待ち
+function gate(k){stop=true;D=[];ready=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('lock');const g=$('gate');
+ if(k==='未承認'){g.innerHTML='<h2>承認待ちです</h2><p>管理者が承認すると使えるようになります。</p><button class="main" id="gR">もう一度確認する</button><p class="warn" id="gE" role="alert"></p>';$('gR').onclick=async()=>{$('gR').disabled=true;$('gE').textContent='';stop=false;await load();if($('gR')){$('gR').disabled=false;if(!$('gE').textContent)$('gE').textContent='まだ承認されていません'}}}
+ else if(k==='未申請'){g.innerHTML='<h2>和興 工程表</h2><p>はじめに利用申請をしてください。承認されると、この携帯（パソコン）で使えます。</p><form id="gF"><label>お名前<input id="gN" required maxlength="30" autocomplete="name"></label><button class="main" id="gB">利用を申請する</button><p class="warn" id="gE" role="alert"></p></form><button id="gI">先にアプリとして入れる</button>';$('gI').hidden=isApp;$('gI').onclick=inst;$('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gE').textContent='送っています…';try{await call('requestAccess',$('gN').value);gate('未承認')}catch(x){$('gE').textContent=why(x);$('gB').disabled=false}}}
+ else{g.innerHTML='<h2>和興 工程表</h2><p id="gT"></p><button class="main" id="gR">もう一度開く</button>';$('gT').textContent=k;$('gR').onclick=()=>{stop=false;load()}}}
+const heads=h=>{const c={};['依頼日','車種','ナンバー','保険会社','担当者','入庫日','完成日','納車日','ステータス','協定金額','見積送付日','協定日','備考','請求金額','入金確認','請求日'].forEach(k=>{c[k]=(h||[]).findIndex(x=>String(x).trim().startsWith(k))});if([c.依頼日,c.車種,c.ナンバー,c.備考].some(x=>x<0))throw Error('シートの見出しが見つかりません');return c};
+const parse=v=>{C=heads(v[0]);const g=(r,k)=>C[k]<0?'':String(r[C[k]]??'').trim(),hh=v[0].map((x,i)=>String(x).trim().startsWith('連絡事項')?i:-1).filter(i=>i>=0);
+ return v.slice(1).map((r,i)=>({row:i+4,v:r,id:g(r,'備考'),car:g(r,'車種'),pl:g(r,'ナンバー'),ins:g(r,'保険会社'),tan:g(r,'担当者'),sts:g(r,'ステータス'),memo:hh.map(k=>r[k]).filter(Boolean).join('／'),u:pd(g(r,'依頼日')),e:pd(g(r,'見積送付日')),k:pd(g(r,'協定日')),b:pd(g(r,'請求日')),ky:num(g(r,'協定金額')),by:num(g(r,'請求金額')),paid:g(r,'入金確認')==='済'})).filter(r=>r.car||r.pl).map(r=>{r.s=r.sts==='キャンセル'?6:r.paid?5:r.b?4:r.k?3:r.e?2:1;r.on=r.s<3;r.bad=r.u&&[r.e,r.k,r.b].some(d=>d&&d<r.u);return r})};
+const who=r=>[r.ins,r.tan].filter(Boolean).join(' ');
+const fkey=id=>{const n=wno(id);return n?'W'+n:half(id).trim()};
+async function load(quiet){
+ if(busy||stop)return;busy=true;$('bRe').disabled=true;if(!quiet)say('');let err='';
+ try{const o=await call('getData');D=parse(o.values);raw=o.values;ready=true;['bNew','bNew2','bPh'].forEach(i=>$(i).disabled=false);if(o.folders){F=o.folders;okF=true}else err='フォルダを確認できませんでした。';document.body.classList.remove('lock');const t=new Date();$('sub').textContent=`和興Fox連携シートと連動中・${t.getHours()}:${p2(t.getMinutes())} に更新`}
+ catch(e){err=why(e);if(!ready&&!/^(未申請|未承認)$/.test(e.message))gate(err)}
+ busy=false;$('bRe').disabled=false;if(err)say(err,1);else if(!quiet)say('');if(ready)draw();
+}
+const fold=r=>F[fkey(r.id)];
+const fnote=r=>!okF?'':fold(r)?'フォルダあり':wno(r.id)>=MIN?'<span class="warn">フォルダなし</span>':'';
+function draw(){
+ if(!ready){$('cards').innerHTML='<p class="mu">シートとつながると、ここに対応中の車が並びます。</p>';return}
+ const on=D.filter(r=>r.on),s3=D.filter(r=>r.s===3),s4=D.filter(r=>r.s===4),sum=a=>a.reduce((t,r)=>t+(r.by||0),0),mb=D.filter(r=>r.s<6&&r.b&&r.b.getMonth()===T.getMonth()&&r.b.getFullYear()===T.getFullYear());
+ $('kpi').innerHTML=[[on.length+'台','対応中'],[s3.length+'件','協定済・請求待ち'],[s4.length+'件',`入金待ち ${yen(sum(s4))}`],[yen(sum(mb)),`${T.getMonth()+1}月の請求 ${mb.length}件`]].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
+ $('cards').innerHTML=on.sort((a,b)=>(a.u||0)-(b.u||0)).map(r=>`<button class="card" data-r="${r.row}" style="--c:${COL[r.s]}"><span class="top"><span>${esc(r.id)}</span><span>${STG[r.s]}</span></span><span class="no">${esc(r.car)} ${esc(r.pl)}</span><span class="top"><span>${esc(who(r)||'保険会社未入力')}</span><span class="d">${r.u?'依頼'+diff(r.u,T)+'日目':''}</span></span><span class="top"><span>${fnote(r)}</span></span></button>`).join('')||'<p>対応中の車はありません</p>';
+ gantt();table();
+}
+function gantt(){
+ const g=$('g'),cw=per===0?12:per===92?14:28;let rows=D.filter(r=>r.u&&r.s<6&&(!$('fo').checked||r.on)),start,end=new Date(T.getFullYear(),T.getMonth(),T.getDate()+3);
+ if(per){start=new Date(T.getFullYear(),T.getMonth(),T.getDate()-per);rows=rows.filter(r=>r.on||(r.k||r.u)>=start)}else start=rows.length?new Date(Math.min(...rows.map(r=>r.u))):T;
+ rows.sort((a,b)=>a.u-b.u||a.row-b.row);const n=diff(start,end)+1,W=n*cw;
+ let h=`<div class="lab hd hdl">番号・車</div><div class="days" style="width:${W}px">`;
+ for(let k=0;k<n;){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+k);if(cw<20){const m=Math.min(n-k,7);h+=`<div style="width:${m*cw}px">${md(d)}</div>`;k+=m}else{h+=`<div style="width:${cw}px" class="${+d===+T?'td':d.getDay()%6?'':'we'}">${d.getDate()===1||!k?md(d):d.getDate()}<br>${'日月火水木金土'[d.getDay()]}</div>`;k++}}
+ h+='</div>';
+ for(const r of rows){const a=Math.max(0,diff(start,r.u)),e=diff(start,r.k||(r.s>2&&r.b)||T),b=Math.max(a,e);
+  h+=`<button class="lab" data-r="${r.row}"><b>${esc(r.id)}</b> ${esc(r.car)}<br><span>${esc(r.pl)} ${esc(who(r))}</span></button><div class="row" style="--cw:${cw<20?cw*7:cw}px;width:${W}px"><div class="bar${r.on?' on':''}" style="--c:${COL[r.s]};left:${a*cw+1}px;width:${Math.max((b-a+1)*cw-2,6)}px" title="${esc(r.id)} 依頼 ${md(r.u)}${r.k?' → 協定 '+md(r.k):''}">${md(r.u)}→${r.k?md(r.k):r.on?'対応中':''}</div></div>`}
+ if(!rows.length)h+='<div class="lab">該当なし</div><div class="row"></div>';
+ const tx=diff(start,T);g.innerHTML=h+`<div class="today" style="left:calc(var(--lw) + ${tx*cw+cw/2}px)"></div>`;$('gs').scrollLeft=W;
+}
+function table(){
+ const q=half($('q').value).trim().toLowerCase(),f=$('fs').value,st=['受付','見積','協定','請求','入金'];
+ const rows=D.filter(r=>(!r.u||r.u>=FROM)&&(q||f==='all'||(f?r.s===+f:r.s!==5))&&(!f||f==='all'||r.s===+f)&&(!q||half([r.id,r.car,r.pl,r.ins,r.tan,r.memo].join(' ')).toLowerCase().includes(q))).reverse();
+ const L=['管理番号','車','保険会社','進捗','協定金額','請求金額','メモ'];
+ $('tb').tBodies[0].innerHTML=rows.map(r=>`<tr>${[`<button data-r="${r.row}">${esc(r.id||'番号なし')}</button>`,`${esc(r.car)} ${esc(r.pl)}<br><span class="mu">${r.u?md(r.u)+' 依頼':''}</span>`,esc(who(r)),r.s===6?'キャンセル':`<div class="st">${st.map((s,k)=>`<i class="${k+1<=r.s&&(k+1<r.s||r.s===5)?'ok':k+1===r.s?'ok':k===r.s?'now':''}">${s}</i>`).join('')}</div>`,yen(r.ky),yen(r.by),`${r.bad?'<span class="warn">日付要確認</span> ':''}${esc(r.memo)}${fnote(r)?`${r.memo||r.bad?'<br>':''}<span class="mu">${fnote(r)}</span>`:''}`].map((c,i)=>`<td data-l="${L[i]}"${i===4||i===5?' class="amt"':''}>${c}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="7" data-l="">該当なし</td></tr>';
+}
+/* 案件の画面 */
+let cur=null;
+function openCase(row){const r=cur=D.find(x=>x.row===row);if(!r)return;const f=fold(r),v=k=>C[k]<0?'':String(r.v[C[k]]??'');
+ $('cB').innerHTML=`<h3 id="tC">${esc(r.id)} ${esc(r.car)} ${esc(r.pl)}</h3><p class="mu" style="margin:0">${esc(who(r))}${r.memo?'・'+esc(r.memo):''}</p>
+ ${f?`<h4>写真</h4><div class="acts"><label class="cam go">写真を撮る<input type="file" accept="image/*" capture="environment" data-ph></label><label class="cam">写真を選ぶ<input type="file" accept="image/*" multiple data-ph></label></div><p id="cP" role="status"></p>`:''}
+ <h4>案件フォルダ</h4><div id="cF">${f?`<p class="pp">${esc(f.name)}</p><ul class="files" id="cL"><li>中身を読み込んでいます…</li></ul>`:!okF?'<p>フォルダをまだ確認できていません。</p>':wno(r.id)>=MIN&&r.s<6?`<p>まだありません。作ると、ここから写真を保存できます。</p><button id="cM">フォルダを作る</button>`:'<p>見つかりません。</p>'}</div>
+ <h4>日付と金額</h4><form id="fC"><div class="f">${FLD.filter(([k])=>C[k]>=0).map(([k,l,,t])=>{const x=v(k),d=pd(x);return `<label>${l}${t==='d'&&x&&!d?`（今は「${esc(x)}」）`:''}${t==='s'?`<select data-k="${k}">${(STS.includes(x)?STS:[x,...STS]).map(o=>`<option${o===x?' selected':''}>${esc(o)}</option>`).join('')}</select>`:t==='d'?`<input type="date" data-k="${k}" value="${iso(d)}">`:t==='t'?`<input data-k="${k}" value="${esc(x)}" autocomplete="off">`:`<input inputmode="numeric" data-k="${k}" value="${num(x)??''}">`}</label>`}).join('')}</div>
+ <div class="acts"><button class="main" id="cS">シートに保存</button><button type="button" data-x>閉じる</button></div><p id="cE" role="alert"></p></form>`;
+ $('fC').querySelectorAll('[data-k]').forEach(e=>e.dataset.was=e.value);
+ if(!$('dC').open)$('dC').showModal();if(f)files(f,r);phMsg();
+}
+async function files(f,r){try{const a=await call('getFiles',r.id);if(cur!==r||!$('cL'))return;a.sort((x,y)=>x.n.localeCompare(y.n,'ja',{numeric:true}));$('cL').innerHTML=a.map(e=>`<li>${e.f?`<button class="lk" data-fl="${esc(e.n)}">${esc(e.n)}</button>`:esc(e.n)+'（フォルダ）'}</li>`).join('')||'<li>空のフォルダです</li>'}catch(e){if(cur===r&&$('cL'))$('cL').innerHTML=`<li>${esc(why(e))}</li>`}}
+/* 写真：携帯で縮めてから1枚ずつ送る。裏側がDropboxの返事を確かめてから「保存しました」を出す */
+let ph=null;
+const phMsg=()=>{const e=$('cP');if(!e)return;const on=ph&&cur&&ph.id===cur.id;e.textContent=on?ph.t:'';e.className=on&&ph.bad?'warn':'';if(on&&ph.bad&&ph.left.length&&!ph.busy){const b=document.createElement('button');b.type='button';b.textContent=`残り${ph.left.length}枚をもう一度送る`;const l=ph.left,r=cur;b.onclick=()=>photos(l,r);e.append(document.createElement('br'),b)}$('dC').querySelectorAll('.cam').forEach(x=>x.classList.toggle('no',!!ph?.busy))};
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(Error('写真を読めませんでした'));im.src=u});const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82);c.width=c.height=0;return d.slice(d.indexOf(',')+1)}finally{URL.revokeObjectURL(u)}};
+async function photos(fl,r){if(!fold(r)||!fl.length||ph?.busy)return;const P=ph={id:r.id,busy:true,bad:false,left:[],t:''};let ok=0,er='';
+ for(let i=0;i<fl.length;i++){P.t=`${i+1}/${fl.length}枚目を保存しています…`;phMsg();try{await call('addPhoto',r.id,await shrink(fl[i]),fl.length>1?i+1:0);ok++}catch(e){er=why(e);P.left.push(fl[i])}}
+ P.busy=false;P.bad=ok<fl.length;P.t=P.bad?`${fl.length}枚のうち${ok}枚を保存しました。${er}`:`${ok}枚をDropboxに保存しました`;
+ if(cur?.id===r.id&&$('dC').open){phMsg();const f=fold(cur);if(f)files(f,cur)}else say(`${r.id} ${r.car}の写真：${P.t}`,P.bad)}
+addEventListener('beforeunload',e=>{if(ph?.busy){e.preventDefault();e.returnValue=''}});
+$('dC').addEventListener('change',e=>{if(!e.target.matches('[data-ph]'))return;const a=[...e.target.files];e.target.value='';photos(a,cur)});
+$('dC').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fl){const w=open('','_blank'),t=b.textContent;b.disabled=true;b.textContent='開いています…';try{const u=await call('openFile',cur.id,b.dataset.fl);if(!/^https:\/\//.test(u))throw Error('開けませんでした');if(w)w.location.replace(u);else location.href=u;b.textContent=t}catch(x){w?.close();b.textContent=t+'：'+why(x)}b.disabled=false;return}
+ if(b.id==='cM'){b.disabled=true;b.textContent='作っています…';const r=cur;try{await call('makeFolder',{id:r.id});await load(1);const n=D.find(x=>x.id===r.id);if(n&&cur===r&&$('dC').open)openCase(n.row)}catch(x){b.disabled=false;b.textContent='フォルダを作る';$('cE').textContent=why(x)}}});
+$('dC').addEventListener('submit',async e=>{e.preventDefault();const r=cur,ch=[...$('fC').querySelectorAll('[data-k]')].filter(x=>x.value!==x.dataset.was),m=$('cE');if(!ch.length){m.textContent='変更はありません';return}
+ for(const x of ch)if(FLD.find(a=>a[0]===x.dataset.k)[3]==='y'&&x.value&&num(half(x.value))==null){m.textContent='金額は数字で入れてください';return}
+ $('cS').disabled=true;m.textContent='保存しています…';
+ try{const o={};for(const x of ch){const k=x.dataset.k,t=FLD.find(a=>a[0]===k)[3];o[k]=t==='y'?(x.value?num(half(x.value)):''):x.value}
+  await call('setFields',{row:r.row,id:r.id,car:r.car,pl:r.pl},o);
+  await load(1);if(cur===r&&$('dC').open)openCase(r.row);if($('cE'))$('cE').textContent='シートに保存しました'}
+ catch(x){m.textContent=why(x);$('cS').disabled=false}});
+/* 新規受付 */
+const maxNo=v=>{const c=heads(v[0]).備考;return Math.max(MIN-1,...v.slice(1).map(r=>wno(r[c])))};
+const prev=()=>{if(!ready)return;const n=maxNo(raw)+1;$('nNo').textContent=`管理番号は W${n} になります`;const f=fname(n,$('nC').value,$('nP').value);$('nF').textContent=f?'フォルダ：'+f:''};
+const openNew=()=>{if(!$('nD').value)$('nD').value=iso(T);$('nE').textContent='';prev();$('dN').showModal()};
+$('bNew').addEventListener('click',openNew);$('bNew2').addEventListener('click',openNew);
+$('bPh').addEventListener('click',()=>{const a=D.filter(r=>r.s<5&&fold(r)).sort((x,y)=>y.on-x.on||y.row-x.row);$('pk').innerHTML=a.map(r=>`<button data-r="${r.row}" data-x><b>${esc(r.car)} ${esc(r.pl)}</b><br><span class="mu">${esc(r.id)} ${STG[r.s]}</span></button>`).join('')||`<p>${okF?'フォルダのある車がありません。':'フォルダを確認しています。少し待ってからもう一度押してください。'}</p>`;$('dP').showModal()});$('fN').addEventListener('input',prev);
+$('fN').addEventListener('submit',async e=>{e.preventDefault();const o=$('nOk'),m=$('nE'),car=$('nC').value.trim(),pl=half($('nP').value).trim(),d=$('nD').value.replace(/-/g,'/');
+ if(!fname(1,car,pl)){m.textContent='ナンバーは下4桁の数字で終わるように入れてください';return}
+ o.disabled=true;m.textContent='登録しています…';let q;
+ try{q=await call('addJob',{d,car,pl,ins:$('nI').value.trim(),tan:$('nT').value.trim()})}
+ catch(x){m.textContent=x.net?'通信が切れました。登録できていることがあるので、閉じて「最新にする」を押し、一覧を確かめてください。':why(x);o.disabled=false;return}
+ const bad=q.err?1:0,t=bad?`W${q.no} をシートに登録しましたが、フォルダは作れませんでした。${q.err} 1時間以内に自動でも作られます。`:`登録しました。シート：${q.row}行目 W${q.no}／Dropbox：${q.folder}`;
+ o.disabled=false;$('fN').reset();$('dN').close();await load(1);say(t,bad);$('msg').scrollIntoView({block:'center'})});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r)openCase(+r.dataset.r);const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('#per button');if(b){per=+b.dataset.v;document.querySelectorAll('#per button').forEach(y=>y.setAttribute('aria-pressed',y===b));if(ready)gantt()}});
+$('fo').addEventListener('change',()=>ready&&gantt());$('q').addEventListener('input',()=>ready&&table());$('fs').addEventListener('change',()=>ready&&table());$('bRe').addEventListener('click',()=>{load()});
+const anyOpen=()=>$('dN').open||$('dC').open||$('dP').open||$('dI').open;
+setInterval(()=>{if(!document.hidden&&!stop&&!anyOpen())load(1)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!stop&&!anyOpen())load(1)});
+/* アプリとして入れる */
+const isApp=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone,ua=navigator.userAgent;let ev=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('inst').classList.toggle('show',!isApp);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventListener('appinstalled',()=>$('inst').classList.remove('show'));
+async function inst(){if(ev){const x=ev;ev=null;x.prompt();return}
+ $('iB').innerHTML=/Line\//i.test(ua)?'<p>LINEの中では入れられません。右上の「︙」から「ブラウザで開く」を押し、開いた画面でもう一度「アプリにする」を押してください。</p>':/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'<ol><li>Safariで開く</li><li>共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>ホーム画面の「和興 工程表」から開き、利用申請をする</li></ol><p class="mu">Safariで先に申請した場合も、アプリから開くともう一度申請が必要です。</p>':/Android/i.test(ua)?'<ol><li>Chromeで開く</li><li>右上の「︙」を押す</li><li>「ホーム画面に追加」または「アプリをインストール」を押す</li></ol>':'<ol><li>ChromeかEdgeで開く</li><li>アドレス欄の右にあるインストールの印を押す</li></ol>';$('dI').showModal()}
+$('inst').addEventListener('click',inst);
+load();
+}
+</script></body></html>
