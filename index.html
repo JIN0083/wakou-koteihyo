@@ -89,11 +89,12 @@ footer.wrap{color:var(--mu);font-size:13px;padding-block:28px 40px}#q{flex:0 1 3
 .lk{background:none;border:0;padding:8px 0;min-height:44px;text-align:left;color:var(--g2);text-decoration:underline;overflow-wrap:anywhere;font:inherit}
 body.lock header,body.lock main,body.lock footer,body.lock #bar{display:none}body:not(.lock) .gate{display:none}
 #dI ol{padding-left:1.4em;line-height:1.9}
+[hidden]{display:none!important}.us{border-top:1px solid var(--l);padding:12px 0}.us .acts{margin-top:8px}
 </style></head><body class="lock">
 <section class="gate" id="gate"><h2>和興 工程表</h2><p>開いています…</p></section>
 <header><div class="wrap">
 <div class="hrow"><div><h1>和興 工程表</h1><p class="sub" id="sub">シートを読み込んでいます…</p></div>
-<div class="acts"><button class="main" id="bNew" disabled>新規登録</button><button id="bRe">最新にする</button><button id="inst">アプリにする</button></div></div>
+<div class="acts"><button class="main" id="bNew" disabled>新規登録</button><button id="bRe">最新にする</button><button id="bU" hidden>利用する人</button><button id="inst">アプリにする</button></div></div>
 <div id="msg" role="status"></div>
 <div class="kpi" id="kpi"></div>
 </div></header>
@@ -114,6 +115,7 @@ body.lock header,body.lock main,body.lock footer,body.lock #bar{display:none}bod
 
 <nav id="bar" aria-label="携帯用の操作"><button class="main" id="bNew2" disabled>新規登録</button><button id="bPh" disabled>写真を撮る</button></nav>
 <dialog id="dP" aria-labelledby="tP"><h3 id="tP">どの車の写真ですか</h3><div class="pick" id="pk"></div><button type="button" data-x>やめる</button></dialog>
+<dialog id="dU" aria-labelledby="tU"><h3 id="tU">利用する人</h3><div id="uB"></div><p class="warn" id="uE" role="alert"></p><button type="button" data-x>閉じる</button></dialog>
 <dialog id="dI" aria-labelledby="tI"><h3 id="tI">アプリとして入れる</h3><div id="iB"></div><button type="button" data-x>閉じる</button></dialog>
 <dialog id="dN" aria-labelledby="tN"><form id="fN"><h3 id="tN">新規登録</h3><p class="mu" id="nNo"></p>
 <div class="f"><label>依頼日<input type="date" id="nD" required></label><label>車種<input id="nC" required autocomplete="off"></label><label>ナンバー<input id="nP" required autocomplete="off" placeholder="1519 または 水戸301た1519"></label><label>保険会社<input id="nI" list="ins" autocomplete="off"></label><label>担当者<input id="nT" autocomplete="off"></label></div>
@@ -148,6 +150,11 @@ const say=(t,bad)=>{$('msg').textContent=t||'';$('msg').className=bad?'bad':''};
 const why=e=>e.net?'通信できませんでした。電波のよい所でもう一度押してください。':String(e.message||e);
 const call=async(fn,...args)=>{let o;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[dev,...args]})});o=await r.json()}catch{const e=Error('net');e.net=true;throw e}
  if(!o.ok){if(/^(未申請|未承認)$/.test(o.error))gate(o.error);throw Error(o.error)}return o.data};
+// 管理者：利用する人の承認と停止
+const users=a=>{$('uB').innerHTML=a.map(u=>`<div class="us"><b>${esc(u.n)}</b>${u.adm?' <span class="mu">管理者</span>':''}<br><span class="${u.ok?'mu':'warn'}">${u.ok?'使えます':'まだ使えません'}</span> <span class="mu">${esc(u.at)}</span><div class="acts">${u.ok?`<button data-u="${esc(u.id)}" data-a="no">停止する</button>`:`<button class="main" data-u="${esc(u.id)}" data-a="ok">承認する</button>`}<button data-u="${esc(u.id)}" data-a="del">一覧から消す</button></div></div>`).join('')};
+$('bU').addEventListener('click',async()=>{$('uE').textContent='';$('uB').innerHTML='<p>読み込んでいます…</p>';$('dU').showModal();try{users(await call('users'))}catch(e){$('uB').innerHTML='';$('uE').textContent=why(e)}});
+$('dU').addEventListener('click',async e=>{const b=e.target.closest('[data-u]');if(!b)return;b.disabled=true;$('uE').textContent='';try{users(await call('setUser',b.dataset.u,b.dataset.a));load(1)}catch(x){b.disabled=false;$('uE').textContent=why(x)}});
+const claim=k=>{const g=$('gate');document.body.classList.add('lock');g.innerHTML='<h2>管理者として始める</h2><p>この端末から、利用する人の承認と停止ができるようになります。</p><form id="gF"><label>お名前<input id="gN" required maxlength="30" autocomplete="name"></label><button class="main" id="gB">始める</button><p class="warn" id="gE" role="alert"></p></form>';$('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gE').textContent='確認しています…';try{await call('claimAdmin',k,$('gN').value);history.replaceState(null,'',location.pathname);stop=false;await load()}catch(x){$('gE').textContent=why(x);$('gB').disabled=false}}};
 // 使う人の申請と承認待ち
 function gate(k){stop=true;D=[];ready=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('lock');const g=$('gate');
  if(k==='未承認'){g.innerHTML='<h2>承認待ちです</h2><p>管理者が承認すると使えるようになります。</p><button class="main" id="gR">もう一度確認する</button><p class="warn" id="gE" role="alert"></p>';$('gR').onclick=async()=>{$('gR').disabled=true;$('gE').textContent='';stop=false;await load();if($('gR')){$('gR').disabled=false;if(!$('gE').textContent)$('gE').textContent='まだ承認されていません'}}}
@@ -160,7 +167,7 @@ const who=r=>[r.ins,r.tan].filter(Boolean).join(' ');
 const fkey=id=>{const n=wno(id);return n?'W'+n:half(id).trim()};
 async function load(quiet){
  if(busy||stop)return;busy=true;$('bRe').disabled=true;if(!quiet)say('');let err='';
- try{const o=await call('getData');D=parse(o.values);raw=o.values;ready=true;['bNew','bNew2','bPh'].forEach(i=>$(i).disabled=false);if(o.folders){F=o.folders;okF=true}else err='フォルダを確認できませんでした。';document.body.classList.remove('lock');const t=new Date();$('sub').textContent=`和興Fox連携シートと連動中・${t.getHours()}:${p2(t.getMinutes())} に更新`}
+ try{const o=await call('getData');D=parse(o.values);raw=o.values;ready=true;$('bU').hidden=!o.adm;$('bU').textContent='利用する人'+(o.wait?`（承認待ち${o.wait}）`:'');['bNew','bNew2','bPh'].forEach(i=>$(i).disabled=false);if(o.folders){F=o.folders;okF=true}else err='フォルダを確認できませんでした。';document.body.classList.remove('lock');const t=new Date();$('sub').textContent=`和興Fox連携シートと連動中・${t.getHours()}:${p2(t.getMinutes())} に更新`}
  catch(e){err=why(e);if(!ready&&!/^(未申請|未承認)$/.test(e.message))gate(err)}
  busy=false;$('bRe').disabled=false;if(err)say(err,1);else if(!quiet)say('');if(ready)draw();
 }
@@ -238,7 +245,7 @@ $('fN').addEventListener('submit',async e=>{e.preventDefault();const o=$('nOk'),
  o.disabled=false;$('fN').reset();$('dN').close();await load(1);say(t,bad);$('msg').scrollIntoView({block:'center'})});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r)openCase(+r.dataset.r);const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('#per button');if(b){per=+b.dataset.v;document.querySelectorAll('#per button').forEach(y=>y.setAttribute('aria-pressed',y===b));if(ready)gantt()}});
 $('fo').addEventListener('change',()=>ready&&gantt());$('q').addEventListener('input',()=>ready&&table());$('fs').addEventListener('change',()=>ready&&table());$('bRe').addEventListener('click',()=>{load()});
-const anyOpen=()=>$('dN').open||$('dC').open||$('dP').open||$('dI').open;
+const anyOpen=()=>$('dN').open||$('dC').open||$('dP').open||$('dI').open||$('dU').open;
 setInterval(()=>{if(!document.hidden&&!stop&&!anyOpen())load(1)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!stop&&!anyOpen())load(1)});
 /* アプリとして入れる */
@@ -249,6 +256,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventLis
 async function inst(){if(ev){const x=ev;ev=null;x.prompt();return}
  $('iB').innerHTML=/Line\//i.test(ua)?'<p>LINEの中では入れられません。右上の「︙」から「ブラウザで開く」を押し、開いた画面でもう一度「アプリにする」を押してください。</p>':/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'<ol><li>Safariで開く</li><li>共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>ホーム画面の「和興 工程表」から開き、利用申請をする</li></ol><p class="mu">Safariで先に申請した場合も、アプリから開くともう一度申請が必要です。</p>':/Android/i.test(ua)?'<ol><li>Chromeで開く</li><li>右上の「︙」を押す</li><li>「ホーム画面に追加」または「アプリをインストール」を押す</li></ol>':'<ol><li>ChromeかEdgeで開く</li><li>アドレス欄の右にあるインストールの印を押す</li></ol>';$('dI').showModal()}
 $('inst').addEventListener('click',inst);
-load();
+const key=location.hash.match(/^#admin=([0-9a-f]{64})$/);if(key)claim(key[1]);else load();
 }
 </script></body></html>
