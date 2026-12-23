@@ -1,6 +1,6 @@
 // 和興 工程表 — 画面だけを保存。データ（Apps Script へのPOST）は保存しない
-const CACHE = 'wakou-koteihyo-v1';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'wakou-koteihyo-v2';
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192-blue.png', 'icons/icon-512-blue.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith('wakou-')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
