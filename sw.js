@@ -6,7 +6,9 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  // いつも最新を取りに行き、圏外のときだけ保存した画面を出す
-  e.respondWith(fetch(r.url, {cache: 'no-cache'}).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r.mode === 'navigate' ? './' : r, cp)); } return res; })
-    .catch(() => caches.match(r.mode === 'navigate' ? './' : r, {ignoreSearch: true})));
+  // いつも最新を取りに行く。圏外か、1秒たっても返らないときは保存した画面を出す（新しい画面は次に開いたとき）
+  const old = () => caches.match(r.mode === 'navigate' ? './' : r, {ignoreSearch: true});
+  const net = fetch(r.url, {cache: 'no-cache'}).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r.mode === 'navigate' ? './' : r, cp)); } return res; });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(Promise.race([net, new Promise(ok => setTimeout(ok, 1000)).then(old).then(x => x || net)]).catch(old));
 });

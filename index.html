@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>和興 工程表</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="description" content="和興 工程表">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f3f6f3">
@@ -163,9 +164,9 @@ const call=async(fn,...args)=>{let o;try{const r=await fetch(API,{method:'POST',
 const users=a=>{$('uB').innerHTML=a.map(u=>`<div class="us"><b>${esc(u.n)}</b>${u.adm?' <span class="mu">管理者</span>':''}<br><span class="${u.ok?'mu':'warn'}">${u.ok?'使えます':'まだ使えません'}</span> <span class="mu">${esc(u.at)}</span><div class="acts">${u.ok?`<button data-u="${esc(u.id)}" data-a="no">停止する</button>`:`<button class="main" data-u="${esc(u.id)}" data-a="ok">承認する</button>`}<button data-u="${esc(u.id)}" data-a="del">一覧から消す</button></div></div>`).join('')};
 $('bU').addEventListener('click',async()=>{$('uE').textContent='';$('uB').innerHTML='<p>読み込んでいます…</p>';$('dU').showModal();try{users(await call('users'))}catch(e){$('uB').innerHTML='';$('uE').textContent=why(e)}});
 $('dU').addEventListener('click',async e=>{const b=e.target.closest('[data-u]');if(!b)return;b.disabled=true;$('uE').textContent='';try{users(await call('setUser',b.dataset.u,b.dataset.a));load(1)}catch(x){b.disabled=false;$('uE').textContent=why(x)}});
-const claim=k=>{const g=$('gate');document.body.classList.add('lock');g.innerHTML='<h2>管理者として始める</h2><p>この端末から、利用する人の承認と停止ができるようになります。</p><form id="gF"><label>お名前<input id="gN" required maxlength="30" autocomplete="name"></label><button class="main" id="gB">始める</button><p class="warn" id="gE" role="alert"></p></form>';$('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gE').textContent='確認しています…';try{await call('claimAdmin',k,$('gN').value);history.replaceState(null,'',location.pathname);stop=false;await load()}catch(x){$('gE').textContent=why(x);$('gB').disabled=false}}};
+const claim=k=>{const g=$('gate');g.k='claim';document.body.classList.add('lock');g.innerHTML='<h2>管理者として始める</h2><p>この端末から、利用する人の承認と停止ができるようになります。</p><form id="gF"><label>お名前<input id="gN" required maxlength="30" autocomplete="name"></label><button class="main" id="gB">始める</button><p class="warn" id="gE" role="alert"></p></form>';$('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gE').textContent='確認しています…';try{await call('claimAdmin',k,$('gN').value);history.replaceState(null,'',location.pathname);stop=false;await load()}catch(x){$('gE').textContent=why(x);$('gB').disabled=false}}};
 // 使う人の申請と承認待ち
-function gate(k){stop=true;D=[];ready=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('lock');const g=$('gate');
+function gate(k){if(/^(未申請|未承認)$/.test(k)){forget();raw=[];F={};okF=false}stop=true;D=[];ready=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());const g=$('gate');if(g.k===k&&document.body.classList.contains('lock'))return;g.k=k;document.body.classList.add('lock');
  if(k==='未承認'){g.innerHTML='<h2>承認待ちです</h2><p>管理者が承認すると使えるようになります。</p><button class="main" id="gR">もう一度確認する</button><p class="warn" id="gE" role="alert"></p>';$('gR').onclick=async()=>{$('gR').disabled=true;$('gE').textContent='';stop=false;await load();if($('gR')){$('gR').disabled=false;if(!$('gE').textContent)$('gE').textContent='まだ承認されていません'}}}
  else if(k==='未申請'){g.innerHTML='<h2>和興 工程表</h2><p>はじめに利用申請をしてください。承認されると、この携帯（パソコン）で使えます。</p><form id="gF"><label>お名前<input id="gN" required maxlength="30" autocomplete="name"></label><button class="main" id="gB">利用を申請する</button><p class="warn" id="gE" role="alert"></p></form><button id="gI">先にアプリとして入れる</button>';$('gI').hidden=isApp;$('gI').onclick=inst;$('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gE').textContent='送っています…';try{await call('requestAccess',$('gN').value);gate('未承認')}catch(x){$('gE').textContent=why(x);$('gB').disabled=false}}}
  else{g.innerHTML='<h2>和興 工程表</h2><p id="gT"></p><button class="main" id="gR">もう一度開く</button>';$('gT').textContent=k;$('gR').onclick=()=>{stop=false;load()}}}
@@ -174,11 +175,24 @@ const parse=v=>{C=heads(v[0]);const g=(r,k)=>C[k]<0?'':String(r[C[k]]??'').trim(
  return v.slice(1).map((r,i)=>({row:i+4,v:r,id:g(r,'備考'),car:g(r,'車種'),pl:g(r,'ナンバー'),ins:g(r,'保険会社'),tan:g(r,'担当者'),sts:g(r,'ステータス'),memo:hh.map(k=>r[k]).filter(Boolean).join('／'),u:pd(g(r,'依頼日')),e:pd(g(r,'見積送付日')),k:pd(g(r,'協定日')),b:pd(g(r,'請求日')),ky:num(g(r,'協定金額')),by:num(g(r,'請求金額')),paid:g(r,'入金確認')==='済'})).filter(r=>r.car||r.pl).map(r=>{r.s=r.sts==='キャンセル'?6:r.paid?5:r.b?4:r.k?3:r.e?2:1;r.on=r.s<3;r.bad=r.u&&[r.e,r.k,r.b].some(d=>d&&d<r.u);return r})};
 const who=r=>[r.ins,r.tan].filter(Boolean).join(' ');
 const fkey=id=>{const n=wno(id);return n?'W'+n:half(id).trim()};
+/* 前回の内容をこの端末に1日だけ残し、開いた瞬間に出す。使えない端末（未承認・停止）になったら消す */
+const KEEP='wakouData';let ver=0,seenAt=0,sig='';
+const hm=t=>{const d=new Date(t);return `${d.getHours()}:${p2(d.getMinutes())}`};
+const keep=()=>{try{st0?.setItem(KEEP,JSON.stringify({t:seenAt,v:raw,f:okF?F:null}))}catch{}};
+const forget=()=>{sig='';try{st0?.removeItem(KEEP)}catch{}};
+const show=()=>{const s=JSON.stringify([raw,okF,F]);if(s!==sig){sig=s;draw()}};
+const take=v=>{D=parse(v);raw=v;ready=true;ver++;['bNew','bNew2','bPh'].forEach(i=>$(i).disabled=false);document.body.classList.remove('lock')};
+const fresh=v=>{take(v);seenAt=Date.now();$('sub').textContent=`和興Fox連携シートと連動中・${hm(seenAt)} に更新`;keep();show();
+ if($('dN').open)prev();
+ if(cur&&$('dC').open&&!$('dV').open){const n=D.find(r=>r.row===cur.row&&r.id===cur.id),fc=$('fC');if(n&&n.v.join('\t')!==cur.v.join('\t')&&fc&&!fc.contains(document.activeElement)&&![...fc.querySelectorAll('[data-k]')].some(x=>x.value!==x.dataset.was))openCase(n.row)}};
+const last=()=>{try{const o=JSON.parse(st0?.getItem(KEEP)||'null');if(!o||!(Date.now()-o.t<day)){forget();return}take(o.v);if(o.f){F=o.f;okF=true}$('sub').textContent=`前回（${hm(o.t)}）の内容です。更新しています…`;show()}catch{forget()}};
 async function load(quiet){
- if(busy||stop)return;busy=true;$('bRe').disabled=true;if(!quiet)say('');let err='';
- try{const o=await call('getData');D=parse(o.values);raw=o.values;ready=true;$('bU').hidden=!o.adm;$('bU').textContent='利用する人'+(o.wait?`（承認待ち${o.wait}）`:'');['bNew','bNew2','bPh'].forEach(i=>$(i).disabled=false);if(o.folders){F=o.folders;okF=true}else err='フォルダを確認できませんでした。';document.body.classList.remove('lock');const t=new Date();$('sub').textContent=`和興Fox連携シートと連動中・${t.getHours()}:${p2(t.getMinutes())} に更新`}
- catch(e){err=why(e);if(!ready&&!/^(未申請|未承認)$/.test(e.message))gate(err)}
- busy=false;$('bRe').disabled=false;if(err)say(err,1);else if(!quiet)say('');if(ready)draw();
+ if(busy||stop)return;busy=true;$('bRe').disabled=true;if(!quiet)say('');let err='';const v0=ver;
+ const fo=call('getFolders').then(f=>{if(stop)return;F=f;okF=true;if(ready){keep();show()}},e=>{if(!/^(未申請|未承認)$/.test(e.message))return 'フォルダを確認できませんでした。'});
+ try{const o=await call('getSheet');if(stop)throw Error('未承認');$('bU').hidden=!o.adm;$('bU').textContent='利用する人'+(o.wait?`（承認待ち${o.wait}）`:'');if(ver===v0)fresh(o.values)}
+ catch(e){err=why(e);if(!/^(未申請|未承認)$/.test(e.message)){if(!ready)gate(err);else if(seenAt===0)$('sub').textContent='前回の内容です。まだ更新できていません。'}}
+ const fe=await fo;err=err||fe||'';
+ busy=false;$('bRe').disabled=false;if(stop)return;if(err)say(err,1);else if(!quiet)say('');
 }
 const fold=r=>F[fkey(r.id)];
 const fnote=r=>!okF?'':fold(r)?'フォルダあり':wno(r.id)>=MIN?'<span class="warn">フォルダなし</span>':'';
@@ -218,9 +232,10 @@ function openCase(row){const r=cur=D.find(x=>x.row===row);if(!r)return;const f=f
  $('fC').querySelectorAll('[data-k]').forEach(e=>e.dataset.was=e.value);
  if(!$('dC').open)$('dC').showModal();if(f)files(f,r);phMsg();
 }
-async function files(f,r){try{const a=await call('getFiles',r.id);if(cur!==r||!$('cL'))return;a.sort((x,y)=>x.n.localeCompare(y.n,'ja',{numeric:true}));$('cL').innerHTML=a.map(e=>`<li>${e.f?`<button class="lk" data-fl="${esc(e.n)}">${esc(e.n)}</button>`:esc(e.n)+'（フォルダ）'}</li>`).join('')||'<li>空のフォルダです</li>'}catch(e){if(cur===r&&$('cL'))$('cL').innerHTML=`<li>${esc(why(e))}</li>`}}
-/* 写真：撮った順に列へ入れ、裏で1枚ずつ送る。撮影は待たせない。裏側がDropboxの返事を確かめてから「保存しました」に数える */
-const Q=[],PS={};let qRun=false;
+const FL={},flist=a=>{const h=a.map(e=>`<li>${e.f?`<button class="lk" data-fl="${esc(e.n)}">${esc(e.n)}</button>`:esc(e.n)+'（フォルダ）'}</li>`).join('')||'<li>空のフォルダです</li>';if($('cL').h!==h){$('cL').innerHTML=h;$('cL').h=h}};
+async function files(f,r){if(FL[r.id]&&$('cL'))flist(FL[r.id]);try{const a=await call('getFiles',r.id);a.sort((x,y)=>x.n.localeCompare(y.n,'ja',{numeric:true}));FL[r.id]=a;if(cur!==r||!$('cL'))return;flist(a)}catch(e){if(cur===r&&$('cL')&&!FL[r.id])$('cL').innerHTML=`<li>${esc(why(e))}</li>`}}
+/* 写真：撮った順に列へ入れ、裏で3枚ずつ同時に送る。撮影は待たせない。裏側がDropboxの返事を確かめてから「保存しました」に数える */
+const Q=[],PS={};let qRun=0;
 const phText=p=>{const n=p.all-p.ok-p.left.length;return n?`${p.all}枚のうち${p.ok}枚を保存しました。残りを保存しています…`:p.left.length?`${p.all}枚のうち${p.ok}枚を保存しました。${p.er}`:`${p.ok}枚をDropboxに保存しました`};
 const phMsg=()=>{const p=cur&&PS[cur.id],e=$('cP');
  if($('dV').open)$('vM').textContent=p?.all?phText(p):'白いボタンを押すたびに撮れます';
@@ -229,12 +244,13 @@ const phMsg=()=>{const p=cur&&PS[cur.id],e=$('cP');
 const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(Error('写真を読めませんでした'));im.src=u});const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82);c.width=c.height=0;return d.slice(d.indexOf(',')+1)}finally{URL.revokeObjectURL(u)}};
 const b64=b=>new Promise((ok,ng)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>ng(Error('写真を読めませんでした'));f.readAsDataURL(b)});
 function photos(fl,r){if(!fold(r)||!fl.length)return;let p=PS[r.id];if(!p||(!$('dV').open&&p.all===p.ok+p.left.length))p=PS[r.id]={all:p?.left.length||0,ok:0,left:p?.left||[],er:''};
- for(const f of fl){p.all++;Q.push({f,p,r})}phMsg();pump()}
-async function pump(){if(qRun)return;qRun=true;
- while(Q.length){const {f,p,r}=Q[0];try{await call('addPhoto',r.id,f.shot?await b64(f):await shrink(f),0);p.ok++;mark(f,'ok')}catch(e){p.er=why(e);p.left.push(f);mark(f,'ng')}
-  Q.shift();phMsg();
-  if(!Q.some(x=>x.p===p)){if(cur?.id===r.id&&$('dC').open){const g=fold(cur);if(g)files(g,cur)}else say(`${r.id} ${r.car}の写真：${phText(p)}`,p.left.length)}}
- qRun=false}
+ for(const f of fl){p.all++;Q.push({f,p,r,at:f.at||Date.now()})}phMsg();while(qRun<3&&Q.some(x=>!x.on))pump()}
+const send=async x=>{const d=x.f.shot?await b64(x.f):await shrink(x.f);for(let k=0;;k++)try{return await call('addPhoto',x.r.id,d,x.at)}catch(e){if(k>1||e.net||!/ 429|too_many_write/.test(e.message))throw e;await new Promise(ok=>setTimeout(ok,1000*(k+1)))}};
+async function pump(){qRun++;let x;
+ while(x=Q.find(y=>!y.on)){x.on=true;const {f,p,r}=x;try{await send(x);p.ok++;mark(f,'ok')}catch(e){p.er=why(e);p.left.push(f);mark(f,'ng')}
+  Q.splice(Q.indexOf(x),1);phMsg();
+  if(!Q.some(y=>y.p===p)){if(cur?.id===r.id&&$('dC').open){const g=fold(cur);if(g)files(g,cur)}else say(`${r.id} ${r.car}の写真：${phText(p)}`,p.left.length)}}
+ qRun--}
 addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
 /* 連続撮影：アプリの中のカメラ。使えない携帯では、携帯のカメラを1枚ずつ開く */
 const shots=[];let at=0,big='';
@@ -251,9 +267,9 @@ async function camStart(){camStop();const s=await navigator.mediaDevices.getUser
 async function cam(){if(!cur||!fold(cur))return;if(!navigator.mediaDevices?.getUserMedia){$('cX').click();return}
  $('vN').textContent=`${cur.id} ${cur.car} ${cur.pl}`;const p=PS[cur.id];if(p&&p.all===p.ok)delete PS[cur.id];$('dV').showModal();phMsg();
  try{await camStart()}catch(e){$('dV').close();const m=$('cP');if(m){m.className='warn';m.textContent=e.name==='NotAllowedError'?'カメラの使用が許可されていません。ブラウザの設定でカメラを許可するか、下のボタンを使ってください。':'アプリの中のカメラを開けませんでした。下のボタンを使ってください。';const b=document.createElement('button');b.type='button';b.textContent='携帯のカメラで1枚撮る';b.onclick=()=>$('cX').click();m.append(document.createElement('br'),b)}}}
-$('vS').addEventListener('click',()=>{const v=$('vV'),r=cur;if(!vs||!v.videoWidth)return;navigator.vibrate?.(30);$('dV').classList.add('sn');clearTimeout(snT);snT=setTimeout(()=>$('dV').classList.remove('sn'),120);
+$('vS').addEventListener('click',()=>{const v=$('vV'),r=cur,tm=Date.now();if(!vs||!v.videoWidth)return;navigator.vibrate?.(30);$('dV').classList.add('sn');clearTimeout(snT);snT=setTimeout(()=>$('dV').classList.remove('sn'),120);
  const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
- enc=enc.then(()=>new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(Error()),'image/jpeg',.85))).then(b=>{b.shot=true;if($('dV').open){const t=document.createElement('canvas'),m=Math.min(c.width,c.height);t.width=t.height=128;t.getContext('2d').drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,128,128);
+ enc=enc.then(()=>new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(Error()),'image/jpeg',.85))).then(b=>{b.shot=true;b.at=tm;if($('dV').open){const t=document.createElement('canvas'),m=Math.min(c.width,c.height);t.width=t.height=128;t.getContext('2d').drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,128,128);
   const el=document.createElement('button'),im=new Image(),x={b,el,st:''},n=shots.push(x);el.type='button';im.src=t.toDataURL('image/jpeg',.7);im.alt=`${n}枚目を大きく見る`;el.append(im);el.onclick=()=>look(shots.indexOf(x));$('vT').prepend(el);$('vT').scrollLeft=0}
   photos([b],r)}).catch(()=>{$('vM').textContent='1枚撮れませんでした。もう一度押してください。'})});
 $('vL').addEventListener('click',async()=>{const t=vs?.getVideoTracks()[0],on=$('vL').getAttribute('aria-pressed')!=='true';try{await t.applyConstraints({advanced:[{torch:on}]});$('vL').setAttribute('aria-pressed',on);$('vL').textContent=on?'ライトを消す':'ライト'}catch{}});
@@ -268,8 +284,8 @@ $('dC').addEventListener('submit',async e=>{e.preventDefault();const r=cur,ch=[.
  for(const x of ch)if(FLD.find(a=>a[0]===x.dataset.k)[3]==='y'&&x.value&&num(half(x.value))==null){m.textContent='金額は数字で入れてください';return}
  $('cS').disabled=true;m.textContent='保存しています…';
  try{const o={};for(const x of ch){const k=x.dataset.k,t=FLD.find(a=>a[0]===k)[3];o[k]=t==='y'?(x.value?num(half(x.value)):''):x.value}
-  await call('setFields',{row:r.row,id:r.id,car:r.car,pl:r.pl},o);
-  await load(1);if(cur===r&&$('dC').open)openCase(r.row);if($('cE'))$('cE').textContent='シートに保存しました'}
+  const z=await call('setFields',{row:r.row,id:r.id,car:r.car,pl:r.pl},o);document.activeElement?.blur?.();
+  $('fC').querySelectorAll('[data-k]').forEach(e=>e.dataset.was=e.value);const keepR=cur;cur=null;fresh(z.values);cur=keepR;if(cur===r&&$('dC').open)openCase(r.row);if($('cE'))$('cE').textContent='シートに保存しました'}
  catch(x){m.textContent=why(x);$('cS').disabled=false}});
 /* 新規受付 */
 const maxNo=v=>{const c=heads(v[0]).備考;return Math.max(MIN-1,...v.slice(1).map(r=>wno(r[c])))};
@@ -283,7 +299,7 @@ $('fN').addEventListener('submit',async e=>{e.preventDefault();const o=$('nOk'),
  try{q=await call('addJob',{d,car,pl,ins:$('nI').value.trim(),tan:$('nT').value.trim()})}
  catch(x){m.textContent=x.net?'通信が切れました。登録できていることがあるので、閉じて「最新にする」を押し、一覧を確かめてください。':why(x);o.disabled=false;return}
  const bad=q.err?1:0,t=bad?`W${q.no} をシートに登録しましたが、フォルダは作れませんでした。${q.err} 1時間以内に自動でも作られます。`:`登録しました。シート：${q.row}行目 W${q.no}／Dropbox：${q.folder}`;
- o.disabled=false;$('fN').reset();$('dN').close();await load(1);say(t,bad);$('msg').scrollIntoView({block:'center'})});
+ o.disabled=false;$('fN').reset();$('dN').close();if(q.folder)F['W'+q.no]={name:q.folder,done:false};if(q.values)fresh(q.values);else await load(1);say(t,bad);$('msg').scrollIntoView({block:'center'})});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){openCase(+r.dataset.r);if('k1' in r.dataset)cam()}const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('#per button');if(b){per=+b.dataset.v;document.querySelectorAll('#per button').forEach(y=>y.setAttribute('aria-pressed',y===b));if(ready)gantt()}});
 $('fo').addEventListener('change',()=>ready&&gantt());$('q').addEventListener('input',()=>ready&&table());$('fs').addEventListener('change',()=>ready&&table());$('bRe').addEventListener('click',()=>{load()});
 const anyOpen=()=>$('dN').open||$('dC').open||$('dP').open||$('dI').open||$('dU').open||$('dV').open;
@@ -297,6 +313,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventLis
 async function inst(){if(ev){const x=ev;ev=null;x.prompt();return}
  $('iB').innerHTML=/Line\//i.test(ua)?'<p>LINEの中では入れられません。右上の「︙」から「ブラウザで開く」を押し、開いた画面でもう一度「アプリにする」を押してください。</p>':/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'<ol><li>Safariで開く</li><li>共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>ホーム画面の「和興 工程表」から開き、利用申請をする</li></ol><p class="mu">Safariで先に申請した場合も、アプリから開くともう一度申請が必要です。</p>':/Android/i.test(ua)?'<ol><li>Chromeで開く</li><li>右上の「︙」を押す</li><li>「ホーム画面に追加」または「アプリをインストール」を押す</li></ol>':'<ol><li>ChromeかEdgeで開く</li><li>アドレス欄の右にあるインストールの印を押す</li></ol>';$('dI').showModal()}
 $('inst').addEventListener('click',inst);
-const key=()=>location.hash.match(/^#admin=([0-9a-f]{64})$/)?.[1];addEventListener('hashchange',()=>key()&&claim(key()));if(key())claim(key());else load();
+const key=()=>location.hash.match(/^#admin=([0-9a-f]{64})$/)?.[1];addEventListener('hashchange',()=>key()&&claim(key()));if(key())claim(key());else{last();load()}
 }
 </script></body></html>
