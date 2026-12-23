@@ -7,6 +7,6 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   // いつも最新を取りに行き、圏外のときだけ保存した画面を出す
-  e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r.mode === 'navigate' ? './' : r, cp)); } return res; })
+  e.respondWith(fetch(r.url, {cache: 'no-cache'}).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r.mode === 'navigate' ? './' : r, cp)); } return res; })
     .catch(() => caches.match(r.mode === 'navigate' ? './' : r, {ignoreSearch: true})));
 });

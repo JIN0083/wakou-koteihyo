@@ -256,6 +256,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});addEventLis
 async function inst(){if(ev){const x=ev;ev=null;x.prompt();return}
  $('iB').innerHTML=/Line\//i.test(ua)?'<p>LINEの中では入れられません。右上の「︙」から「ブラウザで開く」を押し、開いた画面でもう一度「アプリにする」を押してください。</p>':/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'<ol><li>Safariで開く</li><li>共有ボタン（□に↑）を押す</li><li>「ホーム画面に追加」を押す</li><li>ホーム画面の「和興 工程表」から開き、利用申請をする</li></ol><p class="mu">Safariで先に申請した場合も、アプリから開くともう一度申請が必要です。</p>':/Android/i.test(ua)?'<ol><li>Chromeで開く</li><li>右上の「︙」を押す</li><li>「ホーム画面に追加」または「アプリをインストール」を押す</li></ol>':'<ol><li>ChromeかEdgeで開く</li><li>アドレス欄の右にあるインストールの印を押す</li></ol>';$('dI').showModal()}
 $('inst').addEventListener('click',inst);
-const key=location.hash.match(/^#admin=([0-9a-f]{64})$/);if(key)claim(key[1]);else load();
+const key=()=>location.hash.match(/^#admin=([0-9a-f]{64})$/)?.[1];addEventListener('hashchange',()=>key()&&claim(key()));if(key())claim(key());else load();
 }
 </script></body></html>
