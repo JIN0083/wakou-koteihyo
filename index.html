@@ -90,6 +90,11 @@ footer.wrap{color:var(--mu);font-size:13px;padding-block:28px 40px}#q{flex:0 1 3
 body.lock header,body.lock main,body.lock footer,body.lock #bar{display:none}body:not(.lock) .gate{display:none}
 #dI ol{padding-left:1.4em;line-height:1.9}
 [hidden]{display:none!important}.us{border-top:1px solid var(--l);padding:12px 0}.us .acts{margin-top:8px}
+#dV{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#111;color:#fff;overflow:hidden}#dV[open]{display:flex;flex-direction:column}
+#dV .vt{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;font-weight:700}#dV .vt small{display:block;font-weight:400;font-size:15px;color:#d9e4dd}
+#dV video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}#dV.sn video{opacity:.25}
+#dV .vb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px)}#dV .vb button{background:#2b332f;color:#fff;border-color:#59665f;justify-self:start}#dV .vb #vL{justify-self:end}
+#dV .vb #vS{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid #a9d8b4;padding:0;justify-self:center}#dV .vb #vS:active{background:#a9d8b4}
 </style></head><body class="lock">
 <section class="gate" id="gate"><h2>和興 工程表</h2><p>開いています…</p></section>
 <header><div class="wrap">
@@ -115,6 +120,7 @@ body.lock header,body.lock main,body.lock footer,body.lock #bar{display:none}bod
 
 <nav id="bar" aria-label="携帯用の操作"><button class="main" id="bNew2" disabled>新規登録</button><button id="bPh" disabled>写真を撮る</button></nav>
 <dialog id="dP" aria-labelledby="tP"><h3 id="tP">どの車の写真ですか</h3><div class="pick" id="pk"></div><button type="button" data-x>やめる</button></dialog>
+<dialog id="dV" aria-labelledby="vN"><div class="vt"><span id="vN"></span><small id="vM" role="status"></small></div><video id="vV" playsinline muted autoplay></video><div class="vb"><button type="button" data-x>終わる</button><button type="button" id="vS" aria-label="撮る"></button><button type="button" id="vL" hidden>ライト</button></div></dialog>
 <dialog id="dU" aria-labelledby="tU"><h3 id="tU">利用する人</h3><div id="uB"></div><p class="warn" id="uE" role="alert"></p><button type="button" data-x>閉じる</button></dialog>
 <dialog id="dI" aria-labelledby="tI"><h3 id="tI">アプリとして入れる</h3><div id="iB"></div><button type="button" data-x>閉じる</button></dialog>
 <dialog id="dN" aria-labelledby="tN"><form id="fN"><h3 id="tN">新規登録</h3><p class="mu" id="nNo"></p>
@@ -202,7 +208,7 @@ function table(){
 let cur=null;
 function openCase(row){const r=cur=D.find(x=>x.row===row);if(!r)return;const f=fold(r),v=k=>C[k]<0?'':String(r.v[C[k]]??'');
  $('cB').innerHTML=`<h3 id="tC">${esc(r.id)} ${esc(r.car)} ${esc(r.pl)}</h3><p class="mu" style="margin:0">${esc(who(r))}${r.memo?'・'+esc(r.memo):''}</p>
- ${f?`<h4>写真</h4><div class="acts"><label class="cam go">写真を撮る<input type="file" accept="image/*" capture="environment" data-ph></label><label class="cam">写真を選ぶ<input type="file" accept="image/*" multiple data-ph></label></div><p id="cP" role="status"></p>`:''}
+ ${f?`<h4>写真</h4><div class="acts"><button type="button" class="main" id="cK">写真を撮る</button><input type="file" accept="image/*" capture="environment" data-ph id="cX" hidden><label class="cam">写真を選ぶ<input type="file" accept="image/*" multiple data-ph></label></div><p id="cP" role="status"></p>`:''}
  <h4>案件フォルダ</h4><div id="cF">${f?`<p class="pp">${esc(f.name)}</p><ul class="files" id="cL"><li>中身を読み込んでいます…</li></ul>`:!okF?'<p>フォルダをまだ確認できていません。</p>':wno(r.id)>=MIN&&r.s<6?`<p>まだありません。作ると、ここから写真を保存できます。</p><button id="cM">フォルダを作る</button>`:'<p>見つかりません。</p>'}</div>
  <h4>日付と金額</h4><form id="fC"><div class="f">${FLD.filter(([k])=>C[k]>=0).map(([k,l,,t])=>{const x=v(k),d=pd(x);return `<label>${l}${t==='d'&&x&&!d?`（今は「${esc(x)}」）`:''}${t==='s'?`<select data-k="${k}">${(STS.includes(x)?STS:[x,...STS]).map(o=>`<option${o===x?' selected':''}>${esc(o)}</option>`).join('')}</select>`:t==='d'?`<input type="date" data-k="${k}" value="${iso(d)}">`:t==='t'?`<input data-k="${k}" value="${esc(x)}" autocomplete="off">`:`<input inputmode="numeric" data-k="${k}" value="${num(x)??''}">`}</label>`}).join('')}</div>
  <div class="acts"><button class="main" id="cS">シートに保存</button><button type="button" data-x>閉じる</button></div><p id="cE" role="alert"></p></form>`;
@@ -210,18 +216,42 @@ function openCase(row){const r=cur=D.find(x=>x.row===row);if(!r)return;const f=f
  if(!$('dC').open)$('dC').showModal();if(f)files(f,r);phMsg();
 }
 async function files(f,r){try{const a=await call('getFiles',r.id);if(cur!==r||!$('cL'))return;a.sort((x,y)=>x.n.localeCompare(y.n,'ja',{numeric:true}));$('cL').innerHTML=a.map(e=>`<li>${e.f?`<button class="lk" data-fl="${esc(e.n)}">${esc(e.n)}</button>`:esc(e.n)+'（フォルダ）'}</li>`).join('')||'<li>空のフォルダです</li>'}catch(e){if(cur===r&&$('cL'))$('cL').innerHTML=`<li>${esc(why(e))}</li>`}}
-/* 写真：携帯で縮めてから1枚ずつ送る。裏側がDropboxの返事を確かめてから「保存しました」を出す */
-let ph=null;
-const phMsg=()=>{const e=$('cP');if(!e)return;const on=ph&&cur&&ph.id===cur.id;e.textContent=on?ph.t:'';e.className=on&&ph.bad?'warn':'';if(on&&ph.bad&&ph.left.length&&!ph.busy){const b=document.createElement('button');b.type='button';b.textContent=`残り${ph.left.length}枚をもう一度送る`;const l=ph.left,r=cur;b.onclick=()=>photos(l,r);e.append(document.createElement('br'),b)}$('dC').querySelectorAll('.cam').forEach(x=>x.classList.toggle('no',!!ph?.busy))};
+/* 写真：撮った順に列へ入れ、裏で1枚ずつ送る。撮影は待たせない。裏側がDropboxの返事を確かめてから「保存しました」に数える */
+const Q=[],PS={};let qRun=false;
+const phText=p=>{const n=p.all-p.ok-p.left.length;return n?`${p.all}枚のうち${p.ok}枚を保存しました。残りを保存しています…`:p.left.length?`${p.all}枚のうち${p.ok}枚を保存しました。${p.er}`:`${p.ok}枚をDropboxに保存しました`};
+const phMsg=()=>{const p=cur&&PS[cur.id],e=$('cP');
+ if($('dV').open)$('vM').textContent=p?.all?phText(p):'白いボタンを押すたびに撮れます';
+ if(!e)return;e.textContent=p?.all?phText(p):'';const idle=p&&p.left.length&&p.all===p.ok+p.left.length;e.className=idle?'warn':'';
+ if(idle){const b=document.createElement('button');b.type='button';b.textContent=`残り${p.left.length}枚をもう一度送る`;const r=cur;b.onclick=()=>{const l=p.left;p.left=[];p.all-=l.length;photos(l,r)};e.append(document.createElement('br'),b)}};
 const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=new Image();await new Promise((ok,ng)=>{im.onload=ok;im.onerror=()=>ng(Error('写真を読めませんでした'));im.src=u});const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82);c.width=c.height=0;return d.slice(d.indexOf(',')+1)}finally{URL.revokeObjectURL(u)}};
-async function photos(fl,r){if(!fold(r)||!fl.length||ph?.busy)return;const P=ph={id:r.id,busy:true,bad:false,left:[],t:''};let ok=0,er='';
- for(let i=0;i<fl.length;i++){P.t=`${i+1}/${fl.length}枚目を保存しています…`;phMsg();try{await call('addPhoto',r.id,await shrink(fl[i]),fl.length>1?i+1:0);ok++}catch(e){er=why(e);P.left.push(fl[i])}}
- P.busy=false;P.bad=ok<fl.length;P.t=P.bad?`${fl.length}枚のうち${ok}枚を保存しました。${er}`:`${ok}枚をDropboxに保存しました`;
- if(cur?.id===r.id&&$('dC').open){phMsg();const f=fold(cur);if(f)files(f,cur)}else say(`${r.id} ${r.car}の写真：${P.t}`,P.bad)}
-addEventListener('beforeunload',e=>{if(ph?.busy){e.preventDefault();e.returnValue=''}});
+const b64=b=>new Promise((ok,ng)=>{const f=new FileReader();f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=()=>ng(Error('写真を読めませんでした'));f.readAsDataURL(b)});
+function photos(fl,r){if(!fold(r)||!fl.length)return;let p=PS[r.id];if(!p||(!$('dV').open&&p.all===p.ok+p.left.length))p=PS[r.id]={all:p?.left.length||0,ok:0,left:p?.left||[],er:''};
+ for(const f of fl){p.all++;Q.push({f,p,r})}phMsg();pump()}
+async function pump(){if(qRun)return;qRun=true;
+ while(Q.length){const {f,p,r}=Q[0];try{await call('addPhoto',r.id,f.shot?await b64(f):await shrink(f),0);p.ok++}catch(e){p.er=why(e);p.left.push(f)}
+  Q.shift();phMsg();
+  if(!Q.some(x=>x.p===p)){if(cur?.id===r.id&&$('dC').open){const g=fold(cur);if(g)files(g,cur)}else say(`${r.id} ${r.car}の写真：${phText(p)}`,p.left.length)}}
+ qRun=false}
+addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
+/* 連続撮影：アプリの中のカメラ。使えない携帯では、携帯のカメラを1枚ずつ開く */
+let vs=null,snT=0,enc=Promise.resolve();
+const camStop=()=>{vs?.getTracks().forEach(t=>t.stop());vs=null;$('vV').srcObject=null;$('vL').hidden=true};
+async function camStart(){camStop();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+ if(!$('dV').open||document.hidden){s.getTracks().forEach(t=>t.stop());return}
+ vs=s;$('vV').srcObject=s;await $('vV').play().catch(()=>{});const t=s.getVideoTracks()[0];$('vL').hidden=!t.getCapabilities?.().torch;$('vL').setAttribute('aria-pressed','false')}
+async function cam(){if(!cur||!fold(cur))return;if(!navigator.mediaDevices?.getUserMedia){$('cX').click();return}
+ $('vN').textContent=`${cur.id} ${cur.car} ${cur.pl}`;const p=PS[cur.id];if(p&&p.all===p.ok)delete PS[cur.id];$('dV').showModal();phMsg();
+ try{await camStart()}catch(e){$('dV').close();const m=$('cP');if(m){m.className='warn';m.textContent=e.name==='NotAllowedError'?'カメラの使用が許可されていません。ブラウザの設定でカメラを許可するか、下のボタンを使ってください。':'アプリの中のカメラを開けませんでした。下のボタンを使ってください。';const b=document.createElement('button');b.type='button';b.textContent='携帯のカメラで1枚撮る';b.onclick=()=>$('cX').click();m.append(document.createElement('br'),b)}}}
+$('vS').addEventListener('click',()=>{const v=$('vV'),r=cur;if(!vs||!v.videoWidth)return;navigator.vibrate?.(30);$('dV').classList.add('sn');clearTimeout(snT);snT=setTimeout(()=>$('dV').classList.remove('sn'),120);
+ const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ enc=enc.then(()=>new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(Error()),'image/jpeg',.85))).then(b=>{b.shot=true;photos([b],r)}).catch(()=>{$('vM').textContent='1枚撮れませんでした。もう一度押してください。'})});
+$('vL').addEventListener('click',async()=>{const t=vs?.getVideoTracks()[0],on=$('vL').getAttribute('aria-pressed')!=='true';try{await t.applyConstraints({advanced:[{torch:on}]});$('vL').setAttribute('aria-pressed',on);$('vL').textContent=on?'ライトを消す':'ライト'}catch{}});
+$('dV').addEventListener('close',()=>{camStop();phMsg()});
+document.addEventListener('visibilitychange',()=>{if(!$('dV').open)return;if(document.hidden)camStop();else camStart().catch(()=>$('dV').close())});
 $('dC').addEventListener('change',e=>{if(!e.target.matches('[data-ph]'))return;const a=[...e.target.files];e.target.value='';photos(a,cur)});
 $('dC').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.fl){const w=open('','_blank'),t=b.textContent;b.disabled=true;b.textContent='開いています…';try{const u=await call('openFile',cur.id,b.dataset.fl);if(!/^https:\/\//.test(u))throw Error('開けませんでした');if(w)w.location.replace(u);else location.href=u;b.textContent=t}catch(x){w?.close();b.textContent=t+'：'+why(x)}b.disabled=false;return}
+ if(b.id==='cK'){cam();return}
  if(b.id==='cM'){b.disabled=true;b.textContent='作っています…';const r=cur;try{await call('makeFolder',{id:r.id});await load(1);const n=D.find(x=>x.id===r.id);if(n&&cur===r&&$('dC').open)openCase(n.row)}catch(x){b.disabled=false;b.textContent='フォルダを作る';$('cE').textContent=why(x)}}});
 $('dC').addEventListener('submit',async e=>{e.preventDefault();const r=cur,ch=[...$('fC').querySelectorAll('[data-k]')].filter(x=>x.value!==x.dataset.was),m=$('cE');if(!ch.length){m.textContent='変更はありません';return}
  for(const x of ch)if(FLD.find(a=>a[0]===x.dataset.k)[3]==='y'&&x.value&&num(half(x.value))==null){m.textContent='金額は数字で入れてください';return}
@@ -235,7 +265,7 @@ const maxNo=v=>{const c=heads(v[0]).備考;return Math.max(MIN-1,...v.slice(1).m
 const prev=()=>{if(!ready)return;const n=maxNo(raw)+1;$('nNo').textContent=`管理番号は W${n} になります`;const f=fname(n,$('nC').value,$('nP').value);$('nF').textContent=f?'フォルダ：'+f:''};
 const openNew=()=>{if(!$('nD').value)$('nD').value=iso(T);$('nE').textContent='';prev();$('dN').showModal()};
 $('bNew').addEventListener('click',openNew);$('bNew2').addEventListener('click',openNew);
-$('bPh').addEventListener('click',()=>{const a=D.filter(r=>r.s<5&&fold(r)).sort((x,y)=>y.on-x.on||y.row-x.row);$('pk').innerHTML=a.map(r=>`<button data-r="${r.row}" data-x><b>${esc(r.car)} ${esc(r.pl)}</b><br><span class="mu">${esc(r.id)} ${STG[r.s]}</span></button>`).join('')||`<p>${okF?'フォルダのある車がありません。':'フォルダを確認しています。少し待ってからもう一度押してください。'}</p>`;$('dP').showModal()});$('fN').addEventListener('input',prev);
+$('bPh').addEventListener('click',()=>{const a=D.filter(r=>r.s<5&&fold(r)).sort((x,y)=>y.on-x.on||y.row-x.row);$('pk').innerHTML=a.map(r=>`<button data-r="${r.row}" data-k1 data-x><b>${esc(r.car)} ${esc(r.pl)}</b><br><span class="mu">${esc(r.id)} ${STG[r.s]}</span></button>`).join('')||`<p>${okF?'フォルダのある車がありません。':'フォルダを確認しています。少し待ってからもう一度押してください。'}</p>`;$('dP').showModal()});$('fN').addEventListener('input',prev);
 $('fN').addEventListener('submit',async e=>{e.preventDefault();const o=$('nOk'),m=$('nE'),car=$('nC').value.trim(),pl=half($('nP').value).trim(),d=$('nD').value.replace(/-/g,'/');
  if(!fname(1,car,pl)){m.textContent='ナンバーは下4桁の数字で終わるように入れてください';return}
  o.disabled=true;m.textContent='登録しています…';let q;
@@ -243,9 +273,9 @@ $('fN').addEventListener('submit',async e=>{e.preventDefault();const o=$('nOk'),
  catch(x){m.textContent=x.net?'通信が切れました。登録できていることがあるので、閉じて「最新にする」を押し、一覧を確かめてください。':why(x);o.disabled=false;return}
  const bad=q.err?1:0,t=bad?`W${q.no} をシートに登録しましたが、フォルダは作れませんでした。${q.err} 1時間以内に自動でも作られます。`:`登録しました。シート：${q.row}行目 W${q.no}／Dropbox：${q.folder}`;
  o.disabled=false;$('fN').reset();$('dN').close();await load(1);say(t,bad);$('msg').scrollIntoView({block:'center'})});
-document.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r)openCase(+r.dataset.r);const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('#per button');if(b){per=+b.dataset.v;document.querySelectorAll('#per button').forEach(y=>y.setAttribute('aria-pressed',y===b));if(ready)gantt()}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-r]');if(r){openCase(+r.dataset.r);if('k1' in r.dataset)cam()}const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('#per button');if(b){per=+b.dataset.v;document.querySelectorAll('#per button').forEach(y=>y.setAttribute('aria-pressed',y===b));if(ready)gantt()}});
 $('fo').addEventListener('change',()=>ready&&gantt());$('q').addEventListener('input',()=>ready&&table());$('fs').addEventListener('change',()=>ready&&table());$('bRe').addEventListener('click',()=>{load()});
-const anyOpen=()=>$('dN').open||$('dC').open||$('dP').open||$('dI').open||$('dU').open;
+const anyOpen=()=>$('dN').open||$('dC').open||$('dP').open||$('dI').open||$('dU').open||$('dV').open;
 setInterval(()=>{if(!document.hidden&&!stop&&!anyOpen())load(1)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!stop&&!anyOpen())load(1)});
 /* アプリとして入れる */
